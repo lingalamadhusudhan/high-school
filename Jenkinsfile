@@ -10,6 +10,7 @@ pipeline {
         DB_HOST     = 'localhost'
         DB_PORT     = '5432'
         IMAGE_NAME  = 'madhu58/school-app'
+        WIN_PYTHON  = 'C:\\Users\\MADHUSUDHANLINGALA\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
     }
 
     stages {
@@ -25,9 +26,8 @@ pipeline {
                         '''
                     } else {
                         bat '''
-                            python -m venv venv
-                            venv\\Scripts\\python.exe -m pip install --upgrade pip
-                            venv\\Scripts\\python.exe -m pip install -r requirements.txt
+                            "%WIN_PYTHON%" -m pip install --upgrade pip
+                            "%WIN_PYTHON%" -m pip install -r requirements.txt
                         '''
                     }
                 }
@@ -40,7 +40,7 @@ pipeline {
                     if (isUnix()) {
                         sh './venv/bin/python -m pytest -v'
                     } else {
-                        bat 'venv\\Scripts\\python.exe -m pytest -v'
+                        bat '"%WIN_PYTHON%" -m pytest -v'
                     }
                 }
             }
@@ -50,10 +50,10 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh '''
-                            export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-                            docker build -t %IMAGE_NAME%:%BUILD_NUMBER% -t %IMAGE_NAME%:latest .
-                        '''.replace('%IMAGE_NAME%', env.IMAGE_NAME).replace('%BUILD_NUMBER%', env.BUILD_NUMBER)
+                        sh """
+                            export PATH="/opt/homebrew/bin:/usr/local/bin:\$PATH"
+                            docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest .
+                        """
                     } else {
                         bat "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest ."
                     }
