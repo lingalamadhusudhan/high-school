@@ -115,9 +115,9 @@ pipeline {
                         '''
                     } else {
                         bat '''
-                            kubectl apply -f k8s\\
-                            kubectl rollout restart deployment/schoolapp-web
-                            kubectl rollout status deployment/schoolapp-web --timeout=90s
+                            kubectl --kubeconfig="%KUBECONFIG%" apply -f k8s\\
+                            kubectl --kubeconfig="%KUBECONFIG%" rollout restart deployment/schoolapp-web
+                            kubectl --kubeconfig="%KUBECONFIG%" rollout status deployment/schoolapp-web --timeout=90s
                         '''
                     }
                 }
