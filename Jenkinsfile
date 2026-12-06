@@ -94,6 +94,34 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to Kubernetes') {
+            when {
+                anyOf {
+                    branch 'main'
+                    environment name: 'GIT_BRANCH', value: 'origin/main'
+                    environment name: 'GIT_BRANCH', value: 'main'
+                }
+            }
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+                            kubectl apply -f k8s/
+                            kubectl rollout restart deployment/schoolapp-web
+                            kubectl rollout status deployment/schoolapp-web --timeout=90s
+                        '''
+                    } else {
+                        bat '''
+                            kubectl apply -f k8s\\
+                            kubectl rollout restart deployment/schoolapp-web
+                            kubectl rollout status deployment/schoolapp-web --timeout=90s
+                        '''
+                    }
+                }
+            }
+        }
     }
 
     post {
