@@ -11,6 +11,7 @@ pipeline {
         DB_PORT     = '5432'
         IMAGE_NAME  = 'madhu58/school-app'
         WIN_PYTHON  = 'C:\\Users\\MADHUSUDHANLINGALA\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        KUBECONFIG  = 'C:\\ProgramData\\Jenkins\\.kube\\config'
     }
 
     stages {
