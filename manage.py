@@ -1,8 +1,10 @@
-# 1. Create and activate your virtual environment (macOS syntax)
-python3.12 -m venv venv
-source venv/bin/activate
+#!/usr/bin/env python
+import os, sys
 
-# 2. Run manage.py commands
-python manage.py makemigrations
-python manage.py migrate
-python manage.py runserver
+def main():
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'schoolapp.settings')
+    from django.core.management import execute_from_command_line
+    execute_from_command_line(sys.argv)
+
+if __name__ == '__main__':
+    main()
