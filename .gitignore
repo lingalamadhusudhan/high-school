@@ -1,5 +1,9 @@
-venv/ 
-*.pyc 
-__pycache__/ 
-db.sqlite3 
-echo .env >> .gitignore
+venv/
+*.pyc
+__pycache__/
+db.sqlite3
+.env
+.coverage
+htmlcov/
+staticfiles/
+.DS_Store
