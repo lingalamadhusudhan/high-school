@@ -3,7 +3,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
 spec:
-  accessModes: ["ReadWriteOnce"]
+  accessModes:
+    - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi
@@ -12,10 +13,10 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: postgres
+  labels:
+    app: postgres
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: postgres
@@ -33,30 +34,25 @@ spec:
             - name: POSTGRES_DB
               valueFrom:
                 configMapKeyRef:
-                  name: school-config
+                  name: schoolapp-config
                   key: DB_NAME
             - name: POSTGRES_USER
               valueFrom:
-                secretKeyRef:
-                  name: school-secrets
+                configMapKeyRef:
+                  name: schoolapp-config
                   key: DB_USER
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: school-secrets
+                  name: schoolapp-secret
                   key: DB_PASSWORD
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
-          readinessProbe:
-            exec:
-              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
-            initialDelaySeconds: 5
-            periodSeconds: 5
           volumeMounts:
-            - name: data
+            - name: postgres-storage
               mountPath: /var/lib/postgresql/data
       volumes:
-        - name: data
+        - name: postgres-storage
           persistentVolumeClaim:
             claimName: postgres-pvc
 ---
@@ -70,3 +66,4 @@ spec:
   ports:
     - port: 5432
       targetPort: 5432
+  type: ClusterIP
