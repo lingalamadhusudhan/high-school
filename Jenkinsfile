@@ -62,7 +62,13 @@ pipeline {
         }
 
         stage('Push Docker Image') {
-            when { branch 'main' }
+            when {
+                anyOf {
+                    branch 'main'
+                    environment name: 'GIT_BRANCH', value: 'origin/main'
+                    environment name: 'GIT_BRANCH', value: 'main'
+                }
+            }
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-creds',
